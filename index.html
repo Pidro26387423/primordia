@@ -359,7 +359,7 @@ const TOQ=matchMedia('(pointer:coarse)').matches;
 for(const o of[PART,DOM,MUT])Object.setPrototypeOf(o,null);
 function clean(o){try{const n=(v,a,b,d=a)=>Number.isFinite(+v)?clamp(+v,a,b):d,g=o.g,unl=[...new Set(['fita','cilio',...o.unl])].filter(k=>PART[k]),stage=n(o.stage,0,4)|0,pw=[...new Set(['pulso',...(o.pw||DK.slice(0,stage))])].filter(k=>DOM[k]);
  const r={name:String(o.name).slice(0,18)||'Brasa',stage,top:n(o.top,stage,4,stage)|0,bio:n(o.bio,0,STG[stage].need),min:n(o.min,0,9999,30),unl,diff:n(o.diff,0,2,1)|0,kills:n(o.kills,0,1e6)|0,time:n(o.time,0,1e8),won:n(o.won,0,999)|0,endless:!!o.endless,
-  pw,eq:[...new Set(o.eq||pw)].filter(k=>pw.includes(k)).slice(0,2),mut:Object.fromEntries(Object.keys(MUT).map(k=>[k,n(o.mut&&o.mut[k],0,MUT[k].m,0)|0]).filter(q=>q[1])),mm:n(o.mm,0,5,stage)|0,ob:n(o.ob,0,9)|0,cic:n(o.cic,0,99)|0,ms:n(o.ms,0,1e6)|0,pas:/^[a-z]{0,8}$/.test(o.pas||'')?o.pas||'':'',al:(Array.isArray(o.al)?o.al:[]).slice(0,2).map(a=>({i:n(a.i,2,6)|0,n:n(a.n,0,9)|0})),dn:Object.fromEntries(DK.map(k=>[k,n(o.dn&&o.dn[k],0,2,0)|0]).filter(q=>q[1])),nv:n(o.nv,0,999,Object.values(o.mut||{}).reduce((s,v)=>s+(+v||0),0))|0,xp:n(o.xp,0,1e5),ev:n(o.ev,0,20)|0,fu:Object.fromEntries(['fornalha','sanguessuga','tempestade','fortaleza','gravidade','geleira'].filter(k=>o.fu&&o.fu[k]).map(k=>[k,1])),riv:o.riv?{a:n(o.riv.a,0,15)|0,b:n(o.riv.b,0,15)|0,h:n(o.riv.h,0,359)|0,nv:n(o.riv.nv,0,12)|0,v:n(o.riv.v,0,1e4)|0,st:n(o.riv.st,-1,4)|0}:null,pend:!!o.pend||!o.pw&&stage>0,
+  pw,eq:[...new Set(o.eq||pw)].filter(k=>pw.includes(k)).slice(0,2),mut:Object.fromEntries(Object.keys(MUT).map(k=>[k,n(o.mut&&o.mut[k],0,MUT[k].m,0)|0]).filter(q=>q[1])),mm:n(o.mm,0,5,stage)|0,ob:n(o.ob,0,9)|0,cic:n(o.cic,0,99)|0,ms:n(o.ms,0,1e6)|0,pas:/^[a-z]{0,8}$/.test(o.pas||'')?o.pas||'':'',al:(Array.isArray(o.al)?o.al:[]).slice(0,2).map(a=>({i:n(a.i,2,6)|0,n:n(a.n,0,9)|0})),dn:Object.fromEntries(DK.map(k=>[k,n(o.dn&&o.dn[k],0,2,0)|0]).filter(q=>q[1])),nv:n(o.nv,0,999,Object.values(o.mut||{}).reduce((s,v)=>s+(+v||0),0))|0,xp:n(o.xp,0,1e5),ev:n(o.ev,0,20)|0,fu:Object.fromEntries(['fornalha','sanguessuga','tempestade','fortaleza','gravidade','geleira'].filter(k=>o.fu&&o.fu[k]).map(k=>[k,1])),pend:!!o.pend||!o.pw&&stage>0,
   g:{s:[0,1,2,3,4].map(i=>n(g.s[i],.6,1.6,1)),h:n(g.h,0,359),pat:n(g.pat,0,4)|0,b:n(g.b,0,3)|0,p:g.p.slice(0,20).filter(p=>PART[p.t]).map(p=>({t:p.t,a:n(p.a,0,PI),l:n(p.l,1,3)|0})).sort((a,b)=>(PART[b.t].k=='boca')-(PART[a.t].k=='boca'))}};
  refit(r.g,4+r.top);if(!r.g.p.some(p=>PART[p.t].k=='boca'))return null;while(cost(r.g)>r.min&&r.g.p.some(p=>p.l>1))r.g.p.find(p=>p.l>1).l--;return r}catch{return null}}
 const old=load('prim.save',null),SL=load('prim.slots',[old,null,null]).slice(0,3).map(o=>o&&clean(o));while(SL.length<3)SL.push(null);
@@ -570,7 +570,7 @@ const inp={x:0,y:0,on:0,k:{},j:null};
 function think(n,dt){
  const D=DIFF[S.diff],safe=vents.some(v=>hypot(v.x-n.x,v.y-n.y)<170);n.ai-=dt;n.rest-=dt;
  if(n.ai<=0){n.ai=rnd(.25,.5);n.tg=null;n.fl=null;const inCloud=clouds.some(c=>c.o!=n&&hypot(c.x-n.x,c.y-n.y)<c.r);let bd=1e9;
-  const see=(o,r)=>{const d=hypot(o.x-n.x,o.y-n.y);if(o==n||d>r||o.fixo||o.riv)return;
+  const see=(o,r)=>{const d=hypot(o.x-n.x,o.y-n.y);if(o==n||d>r||o.fixo)return;
    if(n.sp.ia=='foge'){if((o.me?o.st.atk>0:!manso(o))&&o.size>n.size*.75&&d<bd){bd=d;n.fl=o}}
    else if(o.me||(o.sp!=n.sp&&o.size<n.size)){const w=d*(o.me?.8:1);if(o.size<n.size*1.25&&w<bd&&!vents.some(v=>hypot(v.x-o.x,v.y-o.y)<150)){bd=w;n.tg=o}}};
   if(!inCloud&&!safe){if(visivel())see(P,(n.sp.ia=='foge'?190:340)*D.ag);for(const o of npc)see(o,n.sp.ia=='foge'?150:210)}
@@ -641,7 +641,7 @@ function bossStep(dt){const b=boss;b.t-=dt;b.fl-=dt;b.a+=dt*[.35,.8,.12][b.ph];c
  if(b.ph==2&&P.inv<=.12&&(b.hc=(b.hc||0)-dt)<=0)for(let i=0;i<6;i++){const n=b.n[i],a=b.a+i*TAU/6,nx=cos(a)*b.r,ny=sin(a)*b.r;if(n.hp>0&&hypot(nx-P.x,ny-P.y)<P.R*1.5+34){const dm=5+dealt(P,norm(atan2(ny-P.y,nx-P.x)-P.a));n.hp-=dm;b.hc=.4;b.fl=.1;FX.hit();puff(nx,ny,14,24,160);P.vx=P.x/d*330;P.vy=P.y/d*330;P.dash=0;shake=max(shake,.3);
    if(n.hp<=0){FX.boom();for(let k=0;k<8;k++)food.push({x:nx,y:ny,vx:rnd(-90,90)+cos(a)*90,vy:rnd(-90,90)+sin(a)*90,k:k%2,v:2,s:random()*9,h:24,l:40});if(alive==1)return win()}break}}
  const m=b.r+P.R*.8+(b.ph==2?0:16);if(d<m){P.x*=m/d;P.y*=m/d;if(b.ph!=2){hurt(P,20,null,atan2(-P.y,-P.x));P.vx=P.x/m*380;P.vy=P.y/m*380}}}
-function win(){puff(0,0,120,24,420,2);boss=null;if(run){if(run.k!='vive')fimRun(true);return}S.mm=4;S.won=(S.won||0)+1;S.endless=true;S.bio=0;S.ob=0;S.pas='';if(S.riv)S.riv.st=-1;FX.up();FX.boom();save();
+function win(){puff(0,0,120,24,420,2);boss=null;if(run){if(run.k!='vive')fimRun(true);return}S.mm=4;S.won=(S.won||0)+1;S.endless=true;S.bio=0;S.ob=0;S.pas='';FX.up();FX.boom();save();
  const m=S.time/60|0;$('#ftxt').textContent=`A Mãe-Obsidiana se partiu, e o vapor carrega ${S.name} para fora da poça. No alto, cada gota de nuvem leva uma cópia da sua forma. Linhagem: ${m} min, ${S.kills} rivais vencidos, ${S.unl.length} de ${KEYS.length} peças.`;go('fim');if(!S.g.p.some(p=>p.t=='anel'||p.t=='tromba'))feito('esporos');if(S.diff>1)feito('hostil');feito('mae')}
 
 /* ---------- cena ---------- */
