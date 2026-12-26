@@ -6,7 +6,7 @@
 const COD=Object.assign({v:{},k:{},f:{}},load('prim.cod',{})),REC=load('prim.rec',{});
 const FEITOS={mordidas:['Sem respirar','Coma 12 vezes em sequência'],guarda:['Passagem aberta','Vença um guardião'],mae:['Filha da caldeira','Vença a Mãe-Obsidiana'],esporos:['Só esporos','Vença a Mãe-Obsidiana sem boca de carne'],hostil:['Água fervendo','Vença a campanha no Hostil'],
  onda10:['Quebra-mar','Chegue à onda 10 da Maré'],onda20:['Rochedo','Chegue à onda 20 da Maré'],lava3:['Pés quentes','Aguente 3 minutos na Erupção'],fren:['Fome antiga','Faça 25000 pontos no Frenesi'],guar:['Cinco nomes','Vença todos os guardiões seguidos'],guar5:['Sem cerimônia','Faça isso em menos de 5 minutos'],
- dia3:['Hábito','Jogue o desafio do dia 3 dias seguidos'],seres:['Naturalista','Encontre as 12 espécies'],pecas:['Corpo completo','Descubra todas as peças'],nivel3:['Lapidada','Leve uma peça ao nível 3'],grud:['Sai de mim','Solte 3 Carrapichos de uma vez'],poca:['Dona da poça','Termine em 1º em uma sala com amigo']};
+ dia3:['Hábito','Jogue o desafio do dia 3 dias seguidos'],seres:['Naturalista','Encontre todas as espécies'],pecas:['Corpo completo','Descubra todas as peças'],nivel3:['Lapidada','Leve uma peça ao nível 3'],grud:['Sai de mim','Solte 3 Carrapichos de uma vez'],poca:['Dona da poça','Vença uma partida em sala com amigos'],rival:['Rixa antiga','Vença a sua rival'],ninho:['Casa vazia','Destrua um ninho'],missoes:['Prestativa','Cumpra 15 missões na mesma linhagem'],ciclo:['De novo, do lodo','Comece um novo ciclo']};
 const nF=()=>Object.keys(COD.f).length,padroes=()=>nF()>=9?2:nF()>=3?1:0,brilhos=()=>nF()>=12?3:nF()>=7?2:nF()>=5?1:0;
 function feito(k){if(COD.f[k])return;COD.f[k]=1;store('prim.cod',COD);toast(`Feito: ${FEITOS[k][0]}. ${FEITOS[k][1]}.`,5000);FX.get()}
 const semente=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -14,7 +14,7 @@ const mmss=v=>`${v/60|0}:${String(Math.floor(v%60)).padStart(2,'0')}`,sorteia=a=
 
 /* ---------- mutações ---------- */
 const M=k=>net?0:S&&S.mut&&S.mut[k]||0;
-function mutP(){P.hpM*=1+.2*M('vig');P.tv=(1+.1*M('vel'))*(run&&run.mods.tur?1.25:1);if(run&&run.mods.vid)P.hpM*=.5}
+function mutP(){P.hpM*=(1+.2*M('vig'))*(1+.04*H1('vida'));P.tv=(1+.1*M('vel'))*(1+.02*H1('nado'))*(run&&run.mods.tur?1.25:1);if(run&&run.mods.vid)P.hpM*=.5}
 function ajuste(V,d,from,ang){if(from&&from.veu>0){d*=2;from.veu=0}if(from&&from.ven&&ang!=null)V.pois=3;if(net)return d;
  if(V.me)d*=.85**M('car');if(from&&from.me){d*=1+.2*M('for');if(random()<.18*M('cri')){d*=2;puff(V.x,V.y,12,48,190)}if(M('fri'))V.slow=max(V.slow||0,1.8)}return d}
 function reflexo(V,d,from,ang){if(net)return;if(V.me&&from&&from.hp>0&&ang!=null&&M('esp'))hurt(from,d*.9*M('esp'),V);if(from&&from.me&&M('vam')&&!dead)P.hp=min(P.hpM,P.hp+d*.12*M('vam'))}
@@ -22,8 +22,8 @@ function cisto(V){if(!V.me||net||!M('fen'))return false;delete S.mut.fen;V.hp=V.
 
 /* ---------- dons (poderes ativos) ---------- */
 let zonas=[],filh=[],tiros=[],iscas=[],ondas=[],rasgos=[],rochas=[],deco=[],evt=null,evT=50,col=null,breu=0,pm=0,run=null;
-function zera(){zonas=[];filh=[];tiros=[];iscas=[];ondas=[];rasgos=[];rochas=[];deco=[];evt=col=null;evT=rnd(40,60);breu=pm=0;WR=1500}
-const alvos=c=>net?net.c.filter(o=>o&&o!=c&&!o.dead&&o.hp>0):c.me?npc.filter(n=>n.hp>0&&!n.preso):dead?[]:[P];
+function zera(){zonas=[];filh=[];tiros=[];iscas=[];ondas=[];rasgos=[];rochas=[];deco=[];evt=col=null;evT=rnd(40,60);breu=pm=0;WR=1500;vidaZera()}
+const alvos=c=>net?net.c.filter(o=>o&&o.pid!=c.pid&&!o.dead&&o.hp>0&&!(net.md&&lado(o)==lado(c))):c.me?npc.filter(n=>n.hp>0&&!n.preso&&!n.ami):dead?[]:[P];
 /* fere os nós da Mãe-Obsidiana quando ela está aberta */
 function ferirMae(px,py,r,d){const b=boss;if(!b||b.ph!=2||net)return false;let ok=false;d*=1+.2*M('for');for(let i=0;i<6;i++){const n=b.n[i],a=b.a+i*TAU/6,X=cos(a)*b.r,Y=sin(a)*b.r;if(n.hp<=0||hypot(X-px,Y-py)>r+33)continue;n.hp-=d;ok=true;b.fl=.1;puff(X,Y,8,24,150);if(n.hp<=0){FX.boom();if(b.n.every(q=>q.hp<=0)){win();return true}}}return ok}
 function dom(c,k){const X=cos(c.a),Y=sin(c.a),R=c.R,pot=c.size**.6;
@@ -42,7 +42,7 @@ function dom(c,k){const X=cos(c.a),Y=sin(c.a),R=c.R,pot=c.size**.6;
 FX.dom=k=>({pulso:()=>{hiss(.5,240,.32);tone(82,.5,{to:38,v:.34,a:.01})},fenda:()=>{hiss(.24,820,.16);tone(230,.24,{to:610,v:.08,a:.02})},brasa:()=>{for(let i=0;i<4;i++)toca('p2',{r:.8+i*.12,v:.35,at:i*.03,f:2400});hiss(.25,480,.16)},casca:()=>[880,1318,1760].forEach((f,i)=>tone(f,.9,{at:i*.04,v:.06,a:.01})),
  enxame:()=>{for(let i=0;i<7;i++)toca(bolha(),{r:rnd(1.3,1.9),v:.3,at:i*.05})},remoinho:()=>{hiss(1.6,330,.2);tone(120,1.4,{to:60,v:.14,a:.2})},geada:()=>[1046,1396,1568,2093].forEach((f,i)=>tone(f,1.2,{at:i*.07,v:.045,a:.02})),veu:()=>{hiss(.7,420,.12);tone(340,.7,{to:150,v:.08,a:.08})},
  semente:()=>[392,494,587,784].forEach((f,i)=>{tone(f,.5,{at:i*.08,v:.08,a:.02});toca('p1',{r:1+i*.1,v:.3,at:i*.08})}),muda:()=>{toca('p3',{r:.5,v:.6});hiss(.3,700,.12)}})[k]();
-const recarga=k=>DOM[k].cd*(1-.18*M('rec'));
+const recarga=k=>DOM[k].cd*(1-.18*M('rec'))*(1-.03*H1('rec'));
 function lanca(c,k){dom(c,k);if(net&&net.host)net.ev.push(['d',c.pid,DK.indexOf(k),Math.round(c.a*100)])}
 function usaDom(i){if(mode!='jogo'||dead>0||!P||P.hp<=0||net&&net.ph)return;const k=S.eq&&S.eq[i];if(!k||P.pc[i]>0)return;P.pc[i]=recarga(k);if(net&&!net.host){net.dp[i]++;return}lanca(P,k)}
 function solta(){const g=npc.filter(n=>n.preso);for(const n of g){n.preso=0;n.rest=3.5;const a=atan2(n.y-P.y,n.x-P.x);n.x+=cos(a)*20;n.y+=sin(a)*20;n.vx=cos(a)*620;n.vy=sin(a)*620;hurt(n,14,P)}if(g.length>2)feito('grud')}
@@ -78,8 +78,8 @@ function fundo(vis){const h=TOM[S.stage]??165;x.lineCap='round';
    else if(z.k=='remoinho'){x.lineWidth=3;for(let i=0;i<5;i++){x.beginPath();for(let j=0;j<16;j++){const r=z.r*(1-j/16),a=T*-3+i*TAU/5+j*.24;x.lineTo(z.x+cos(a)*r,z.y+sin(a)*r)}x.strokeStyle=`rgba(150,225,255,${.3*f})`;x.stroke()}glow(x,z.x,z.y,46,200,.7*f)}
    else glow(x,z.x,z.y,z.r*1.5,16,.7*f)}
  for(const i of iscas)if(vis(i,60)){x.save();x.globalAlpha=min(.6,i.l*.5);x.translate(i.x,i.y);x.rotate(i.a+sin(T*2)*.06);drawCell(x,i.g,i.all,i.R,{glow:.2});x.restore()}
- if(col)andarilhaDes()}
-function frente(vis){
+ vidaFundo(vis);if(col)andarilhaDes()}
+function frente(vis){vidaFrente(vis);
  for(const c of[P,...npc])if(c.casca>0&&vis(c,80)){x.save();x.translate(c.x,c.y);x.rotate(T*.4);hexa(x,0,0,c.R*1.75);x.fillStyle='rgba(190,240,255,.16)';x.fill();x.lineWidth=2.5;x.strokeStyle='rgba(225,250,255,.85)';x.stroke();for(let i=0;i<6;i++){x.beginPath();x.moveTo(0,0);x.lineTo(cos(i*TAU/6)*c.R*1.75,sin(i*TAU/6)*c.R*1.75);x.lineWidth=1;x.strokeStyle='rgba(225,250,255,.3)';x.stroke()}x.restore()}
  for(const c of[P,...npc])if(c.slow>0&&!c.preso&&vis(c,60))glow(x,c.x,c.y,c.R*1.9,205,.5);
  for(const o of ondas){const f=o.l/.5,r=lerp(o.m,o.r,clamp(f,0,1)**2);x.beginPath();x.arc(o.x,o.y,r,0,TAU);x.lineWidth=2+12*min(1,f);x.strokeStyle=`hsla(${o.h},95%,68%,${.75*min(1,f)})`;x.stroke()}
@@ -95,8 +95,8 @@ function escuro(){if(breu<.01)return;const r=min(W,H)*(.23+.045*min(4,P.st.eye))
 const EVT={chuva:[10,'Chuva de esporos. Aproveite.'],corrente:[13,'Uma corrente quente arrasta a poça.'],apagao:[17,'As brasas se apagam. Fique perto da sua luz.'],colosso:[34,'Uma Andarilha atravessa a poça. Saia do caminho e recolha o rastro.'],plumas:[12,'Maré quente. O chão está fervendo.']};
 function evento(k){evt={k,t:EVT[k][0],a:random()*TAU,c:0};toast(EVT[k][1],4500);if(k=='colosso'){const a=random()*TAU;col={a,t:0,o:rnd(-300,300),g:0};FX.boom()}else if(k=='apagao')tone(150,2,{to:44,v:.25,a:.1});else if(k=='corrente')hiss(2.4,360,.2);else FX.glass()}
 const segm=(c,i)=>{const s=c.t*135-WR-260-i*74,p=c.o+sin(s*.0052)*130;return{x:cos(c.a)*s-sin(c.a)*p,y:sin(c.a)*s+cos(c.a)*p,r:i?82-i*5.2:88}};
-function eventos(dt){const esc=evt&&evt.k=='apagao'||run&&run.mods.esc?1:0;breu+=(esc-breu)*min(1,dt*1.6);
- if(!evt){if(run&&(run.b=='erup'||run.b=='guar'||run.b=='vive')||guard||boss||adv>0||dead||tip<9)return;if((evT-=dt)<=0)evento(pick(Object.keys(EVT)));if(run&&run.mods.cor&&!evt)evt={k:'corrente',t:20,a:random()*TAU,c:0};return}
+function eventos(dt){const esc=evt&&evt.k=='apagao'||run&&run.mods.esc?1:pas().breu?.85:0;breu+=(esc-breu)*min(1,dt*1.6);
+ if(!evt){if(run&&(run.b=='erup'||run.b=='guar'||run.b=='vive')||guard||boss||adv>0||dead||tip<9)return;if((evT-=dt)<=0)evento(pick(Object.keys(EVT)));if((run&&run.mods.cor||pas().cor)&&!evt)evt={k:'corrente',t:20,a:random()*TAU,c:0};return}
  evt.t-=dt;evt.c-=dt;const e=evt;
  if(e.k=='chuva'&&e.c<=0){e.c=.11;const p=foraRocha({x:P.x+rnd(-520,520),y:P.y+rnd(-380,380)});if(hypot(p.x,p.y)<WR-70)food.push({...p,k:0,v:1.6,s:random()*9,vx:0,vy:0})}
  if(e.k=='plumas'&&e.c<=0){e.c=.55;const p={x:P.x+rnd(-420,420),y:P.y+rnd(-330,330)};plumes.push({...p,r:rnd(60,100),t:3.5,tmp:1})}
@@ -108,7 +108,7 @@ function andarilhaDes(){for(let i=10;i>=0;i--){const s=segm(col,i),n=segm(col,i+
   if(!i){for(const l of[-1,1]){x.beginPath();x.moveTo(s.r*.55,l*s.r*.35);x.quadraticCurveTo(s.r*1.6,l*s.r*.9,s.r*1.75,l*s.r*(.25+.12*sin(T*2)));x.lineWidth=11;x.strokeStyle='#59414f';x.stroke()}}x.restore()}}
 
 /* ---------- seres com comportamento próprio ---------- */
-const manso=o=>o.sp&&(o.sp.ia=='foge'||o.sp.ia=='cardume');
+const manso=o=>o.sp&&(o.sp.ia=='foge'||o.sp.ia=='cardume'||o.sp.ia=='cura');
 const visivel=()=>!dead&&!(P.veu>0);
 const isca=(n,r)=>iscas.find(i=>hypot(i.x-n.x,i.y-n.y)<r);
 function cacada(n){if(n.sp.ia=='foge'){if(!n.fl&&P.st.isca&&!dead&&hypot(P.x-n.x,P.y-n.y)<300){n.tx=P.x;n.ty=P.y}return}const i=isca(n,600);if(i){n.tg=i;n.fl=null}else if(n.fero&&visivel()){n.tg=P;n.fl=null}}
@@ -125,9 +125,9 @@ function pensa(n,dt){if(run&&!n.mo){n.mo=1;const m=run.mods;if(m.gig){n.size*=1.
  const nome=n.sp&&n.sp.n;if(nome&&!COD.v[nome]&&!dead&&hypot(n.x-P.x,n.y-P.y)<380&&(n.sp.ia!='embosca'||n.desp>0)){COD.v[nome]=1;store('prim.cod',COD);if(SPC.every(s=>COD.v[s.n]))feito('seres')}
  if(n.gd)thinkG(n,dt);else(XIA[n.sp.ia]||think)(n,dt)}
 /* a Falsa-flor parece um punhado de esporos até você chegar perto */
-function disfarce(n){if(!n.sp||n.sp.ia!='embosca'||n.desp>0||n.hp<n.hpM)return false;x.save();x.globalAlpha=.13;x.translate(n.x,n.y);x.rotate(n.a);drawCell(x,n.g,n.all,n.R,{glow:0});x.restore();for(let i=0;i<5;i++){const a=n.sd+i*1.26+T*.2,X=n.x+cos(a)*n.R*.75,Y=n.y+sin(a)*n.R*.75;glow(x,X,Y,15,144,.5);x.beginPath();x.arc(X,Y,3.2,0,TAU);x.fillStyle='#c9ffd0';x.fill()}return true}
+function disfarce(n){if(n.fx=='ninho')return ninhoDes(n);if(!n.sp||n.sp.ia!='embosca'||n.desp>0||n.hp<n.hpM)return false;x.save();x.globalAlpha=.13;x.translate(n.x,n.y);x.rotate(n.a);drawCell(x,n.g,n.all,n.R,{glow:0});x.restore();for(let i=0;i<5;i++){const a=n.sd+i*1.26+T*.2,X=n.x+cos(a)*n.R*.75,Y=n.y+sin(a)*n.R*.75;glow(x,X,Y,15,144,.5);x.beginPath();x.arc(X,Y,3.2,0,TAU);x.fillStyle='#c9ffd0';x.fill()}return true}
 function abate(V){if(!V.sp)return;if(V.by&&V.by.me){COD.k[V.sp.n]=(COD.k[V.sp.n]||0)+1;if(V.gd)feito('guarda');if(run&&run.b=='fren')runPonto(20*V.size,1)}}
-const povo=()=>npc.reduce((s,n)=>s+(n.sp.ia=='cardume'?.3:n.gd?0:1),0),limite=()=>run?run.lim:boss?9:20;
+const povo=()=>npc.reduce((s,n)=>s+(n.sp.ia=='cardume'?.3:n.gd||n.fx?0:1),0),limite=()=>run?run.lim:boss?9:20+(pas().lim||0);
 function nasce(i,size,ex={}){const sp=SPC[i],g={...sp.g,h:(sp.g.h+rnd(-14,14)+360)%360},n=mk(g,size,ex.at||spot(560,WR-90),{sp,tier:0,ai:0,rest:0,wind:0,tx:0,ty:0,...ex});npc.push(n);return n}
 function turma(n){n.gr=random();for(let i=0;i<5;i++)nasce(8,n.size*rnd(.85,1.1),{at:{x:n.x+rnd(-60,60),y:n.y+rnd(-60,60)},gr:n.gr,a:n.a})}
 
@@ -141,10 +141,10 @@ const tensao=()=>P&&!net&&mode=='jogo'&&npc.some(n=>n.tg==P&&!manso(n)&&hypot(n.
 
 /* ---------- escolha entre três: dom ou mutação ---------- */
 let esco=null;
-function escolha(tipo,cb){const d=tipo=='dom'?sorteia(DK.filter(k=>!S.pw.includes(k))).slice(0,3).map(k=>({k,...DOM[k]})):[],m=sorteia(Object.keys(MUT).filter(k=>M(k)<MUT[k].m)).slice(0,3-d.length).map(k=>({k,...MUT[k]})),it=[...d,...m];if(!it.length){S.pend=false;cb();return}
- esco={it,cb,t:T};go('escolha');FX.up();$('#eT').textContent=d.length?'Um dom desperta':'Seu corpo pode mudar';$('#eS').textContent=d.length?'Escolha o poder que esta linhagem vai guardar.':'Escolha uma mutação.';
- $('#eL').replaceChildren(...it.map((q,i)=>{const b=el('button','cel'),c=el('canvas'),n=M(q.k);b.append(c,el('strong','',q.n+(!DOM[q.k]&&n?` ${n+1}`:'')),el('span','',q.d));b.onclick=()=>pega(i);return b}))}
-function pega(i){if(!esco||mode!='escolha')return;const q=esco.it[i],cb=esco.cb;if(!q)return;esco=null;if(DOM[q.k]){S.pw.push(q.k);if(S.eq.length<2)S.eq.push(q.k)}else{const f=P.hp/P.hpM;S.mut[q.k]=M(q.k)+1;if(P){P.hpM/=1+.2*(q.k=='vig'?M('vig')-1:M('vig'));if(run&&run.mods.vid)P.hpM*=2;mutP();P.hp=P.hpM*f;P.inv=max(P.inv,1.2)}}
+function escolha(tipo,cb){if(tipo=='pas'){esco={it:sorteia(Object.keys(PASS)).slice(0,2).map(k=>({k,pas:1,...PASS[k]})),cb,t:T}}else{const d=tipo=='dom'?sorteia(DK.filter(k=>!S.pw.includes(k))).slice(0,3).map(k=>({k,...DOM[k]})):[],m=sorteia(Object.keys(MUT).filter(k=>M(k)<MUT[k].m)).slice(0,3-d.length).map(k=>({k,...MUT[k]})),it=[...d,...m];if(!it.length){S.pend=false;cb();return}
+ esco={it,cb,t:T,d:d.length}}go('escolha');FX.up();const it=esco.it,pa=tipo=='pas';$('#eT').textContent=pa?'Duas passagens se abrem':esco.d?'Um dom desperta':'Seu corpo pode mudar';$('#eS').textContent=pa?'Cada uma tem seu risco e seu prêmio.':esco.d?'Escolha o poder que esta linhagem vai guardar.':'Escolha uma mutação.';
+ $('#eL').replaceChildren(...it.map((q,i)=>{const b=el('button','cel'),c=el('canvas'),n=pa?0:M(q.k);b.append(c,el('strong','',q.n+(!DOM[q.k]&&n?` ${n+1}`:'')),el('span','',q.d));b.onclick=()=>pega(i);return b}))}
+function pega(i){if(!esco||mode!='escolha')return;const q=esco.it[i],cb=esco.cb;if(!q)return;esco=null;if(q.pas)S.pas=q.k;else if(DOM[q.k]){S.pw.push(q.k);if(S.eq.length<2)S.eq.push(q.k)}else{const f=P.hp/P.hpM;S.mut[q.k]=M(q.k)+1;if(P){P.hpM/=(1+.2*(q.k=='vig'?M('vig')-1:M('vig')))*(1+.04*H1('vida'));if(run&&run.mods.vid)P.hpM*=2;mutP();P.hp=P.hpM*f;P.inv=max(P.inv,1.2)}}
  S.pend=false;FX.get();save();cb()}
 
 /* ---------- modos ---------- */
@@ -175,7 +175,7 @@ const CACA=[[2],[2,3],[2,3,5],[3,5,10],[5,6,10,3],[6,7,10,5,3]];
 function onda(){run.on++;const n=run.on;S.stage=min(4,(n-1)/3|0);if(n>=10)feito('onda10');if(n>=20)feito('onda20');if(n%5==0){wakeG((n/5-1)%4);guard.hp=guard.hpM*=1+.3*(n/5-1);return}
  const c=CACA[min(CACA.length-1,(n-1)/2|0)],q=min(3+n*.8|0,15);for(let i=0;i<q;i++)nasce(pick(c),rnd(.8,1.05)+min(.9,n*.035),{fero:1,tier:2,rest:rnd(0,1.5)});if(n>3)for(let i=0;i<n/3;i++)nasce(11,rnd(.4,.5),{fero:1});toast(`Onda ${n}`,2000);FX.boom()}
 function runStep(dt){if(dead)return;run.t+=dt;const r=run;
- if(r.b=='mare'){if(r.esp>0){r.esp-=dt;if(r.esp<=0)onda()}else if(!guard&&!npc.some(n=>n.fero)){r.esp=4;P.hp=min(P.hpM,P.hp+P.hpM*.25);addFood(8);FX.up();toast(`Onda ${r.on} vencida. Respire.`,2600)}if(npc.filter(n=>!n.fero&&!n.gd).length<7&&random()<dt)nasce(pick([0,1,4]),rnd(.5,.75),{})}
+ if(r.b=='mare'){if(r.esp>0){r.esp-=dt;if(r.esp<=0)onda()}else if(!guard&&!npc.some(n=>n.fero)){r.esp=4;P.hp=min(P.hpM,P.hp+P.hpM*.25);addFood(8);FX.up();conta('onda');toast(`Onda ${r.on} vencida. Respire.`,2600)}if(npc.filter(n=>!n.fero&&!n.gd).length<7&&random()<dt)nasce(pick([0,1,4]),rnd(.5,.75),{})}
  else if(r.b=='erup'){r.f=(r.f??13)-dt;if(r.f<=0){r.f=17;r.enc=6.5;toast('A lava avança.',2200);hiss(3,150,.4);shake=max(shake,.6)}if(r.enc>0&&WR>390){r.enc-=dt;WR-=15*dt;shake=max(shake,.12)}if(WR<=600&&random()<dt*.7)plumes.push({x:P.x+rnd(-240,240),y:P.y+rnd(-240,240),r:rnd(55,90),t:3.5,tmp:1});
   const d=hypot(P.x,P.y);if(d>WR-P.R-62){hurt(P,11,null);P.vx-=P.x/d*260;P.vy-=P.y/d*260}food=food.filter(f=>hypot(f.x,f.y)<WR-45);crys=crys.filter(f=>hypot(f.x,f.y)<WR-70);r.food=clamp(WR/15,34,90);r.lim=4+r.t/35;r.pl=min(4,r.t/45|0);{let q=0;for(const n of npc)if(n.fero)q++;for(const n of npc)if(!n.fero&&n.tier==2&&q<r.t/40-1){n.fero=1;q++}}if(r.t>=180)feito('lava3')}
  else if(r.b=='fren'){if((r.cbT-=dt)<=0&&r.cb)r.cb=max(0,r.cb-5),r.cbT=.5;if(r.t>=180){fimRun(true);return}}
@@ -216,7 +216,7 @@ function drawDom(c,k,u,t){const h=DOM[k].h,cor=`hsl(${h},90%,76%)`,ar=(X,Y,r,a=0
 function pinta(c,f,w=64,h=w){if(c.width!=w*2){c.width=w*2;c.height=h*2}const g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,w,h);g.translate(w/2,h/2);f(g)}
 
 /* ---------- HUD dos dons e do modo ---------- */
-function hudMais(){for(let i=0;i<2;i++){const b=$('#d'+i),k=S.eq&&S.eq[i];if(b.k!=k){b.k=k;b.style.visibility=k?'':'hidden';if(k){pinta(b.firstChild,g=>drawDom(g,k,17,1),56);b.setAttribute('aria-label',DOM[k].n)}}if(k){const f=clamp(P.pc[i]/recarga(k),0,1);b.style.setProperty('--c',f*360+'deg');b.classList.toggle('ok',f<=0)}}
+function hudMais(){vidaHud();for(let i=0;i<2;i++){const b=$('#d'+i),k=S.eq&&S.eq[i];if(b.k!=k){b.k=k;b.style.visibility=k?'':'hidden';if(k){pinta(b.firstChild,g=>drawDom(g,k,17,1),56);b.setAttribute('aria-label',DOM[k].n)}}if(k){const f=clamp(P.pc[i]/recarga(k),0,1);b.style.setProperty('--c',f*360+'deg');b.classList.toggle('ok',f<=0)}}
  const o=$('#obj');if(!run||run.k=='vive'){o.style.display='none';return}o.style.display='';const r=run,q=npc.reduce((s,n)=>s+(n.fero?1:0),0);$('#oA').textContent=r.b=='mare'?r.on?`Onda ${r.on}`:'Prepare-se':r.b=='erup'?mmss(r.t):r.b=='fren'?`${r.pts}`:mmss(r.t);
  $('#oB').textContent=r.b=='mare'?guard?'Guardião':q?`${q} ${q>1?'caçadores':'caçador'}`:'':r.b=='erup'?'aguente':r.b=='fren'?`${mmss(max(0,180-r.t))}   ×${vezes()}`:`${r.i} de 5 vencidos`;$('#oC2').style.width=min(100,r.xp/r.need*100)+'%'}
 document.querySelectorAll('#d0,#d1').forEach((b,i)=>b.onpointerdown=e=>{e.preventDefault();usaDom(i)});
@@ -225,14 +225,15 @@ document.querySelectorAll('#d0,#d1').forEach((b,i)=>b.onpointerdown=e=>{e.preven
 function donsUI(){const eq=S.eq||(S.eq=[]);$('#eDons').replaceChildren(...[0,1].map(i=>{const k=eq[i],b=el('button','dom'),c=el('canvas');b.type='button';if(k)pinta(c,g=>drawDom(g,k,14,1),44);b.append(c,el('span','',k?DOM[k].n:'Vazio'));b.onclick=()=>{const l=S.pw.filter(q=>q!=eq[1-i]);if(!l.length)return;const n=l[(l.indexOf(k)+1)%l.length];eq[i]=n;S.eq=eq.filter(q=>q);save();FX.ui();donsUI();$('#info').textContent=`${DOM[n].n}. ${DOM[n].d} Recarga: ${DOM[n].cd} s.`};return b}))}
 
 /* ---------- códice ---------- */
-const TXT={'Véu':'Pasta esporos em campo aberto. Foge devagar.','Gotícula':'Pequena, redonda e distraída.','Fiandeira':'Caça em linha reta e não desiste cedo.','Britador':'Prepara a investida e vem de frente.','Fumarola':'Ferida, solta uma nuvem que queima.','Lanceta':'Rápida e afiada. Saia da linha dela.','Tecelã de arco':'Descarrega em quem chega perto.','Mó':'Pesada, cheia de pontas e placas.','Cintila':'Vive em cardume e se espalha ao menor susto.','Falsa-flor':'Finge ser um punhado de esporos. Olhe duas vezes.','Cuspideira':'Mantém distância e cospe vidro.','Carrapicho':'Gruda, suga e atrasa. O impulso solta.','Rendeira':'Guardiã da Película. Solta anéis de vidro.','Bigorna':'Guardiã do Lodo. Só abre depois de investir.','Prisma':'Guardiã do Jardim. Gira cuspindo estilhaços.','Goela':'Guardiã da Garganta. Puxa a água e acende o chão.'};
+const TXT={'Véu':'Pasta esporos em campo aberto. Foge devagar.','Gotícula':'Pequena, redonda e distraída.','Fiandeira':'Caça em linha reta e não desiste cedo.','Britador':'Prepara a investida e vem de frente.','Fumarola':'Ferida, solta uma nuvem que queima.','Lanceta':'Rápida e afiada. Saia da linha dela.','Tecelã de arco':'Descarrega em quem chega perto.','Mó':'Pesada, cheia de pontas e placas.','Cintila':'Vive em cardume e se espalha ao menor susto.','Falsa-flor':'Finge ser um punhado de esporos. Olhe duas vezes.','Cuspideira':'Mantém distância e cospe vidro.','Carrapicho':'Gruda, suga e atrasa. O impulso solta.','Ama':'Cura as caçadoras por perto. Vença-a primeiro.','Dobradeira':'Ao se romper, vira duas menores.','Rendeira':'Guardiã da Película. Solta anéis de vidro.','Bigorna':'Guardiã do Lodo. Só abre depois de investir.','Prisma':'Guardiã do Jardim. Gira cuspindo estilhaços.','Goela':'Guardiã da Garganta. Puxa a água e acende o chão.'};
 let aba=0;
-function codice(){go('codice');opts('#cdA',['Seres','Peças','Dons','Mutações','Feitos'],()=>aba,i=>{aba=i;codLista()});codLista()}
+function codice(){go('codice');opts('#cdA',['Seres','Peças','Dons','Mutações','Feitos','Herança'],()=>aba,i=>{aba=i;codLista()});codLista()}
 function codLista(){const unl=new Set(SL.flatMap(s=>s?s.unl:[])),pw=new Set(['pulso',...SL.flatMap(s=>s?s.pw:[])]),it=(on,c,n,d)=>{const e=el('div',on?'':'off'),t=el('span','',on?n:'Desconhecido');t.append(el('small','',d));e.append(c,t);return e},cv2=f=>{const c=el('canvas');pinta(c,f,70,62);return c};let l,t;
  if(aba==0){const a=[...SPC,...GD];l=a.map(s=>it(COD.v[s.n],cv2(g=>drawCell(g,s.g,build(s.g).all,15,{})),s.n,COD.v[s.n]?`${TXT[s.n]}${COD.k[s.n]?` Vencidos: ${COD.k[s.n]}.`:''}`:'Ainda não visto.'));t=`${a.filter(s=>COD.v[s.n]).length} de ${a.length} encontrados.`}
  else if(aba==1){l=KEYS.map(k=>it(unl.has(k),icon(k),PART[k].n,unl.has(k)?PART[k].d:'Quebre cristais e vença rivais.'));t=`${KEYS.filter(k=>unl.has(k)).length} de ${KEYS.length} descobertas.`}
  else if(aba==2){l=DK.map(k=>it(pw.has(k),cv2(g=>drawDom(g,k,20,1)),DOM[k].n,pw.has(k)?`${DOM[k].d} Recarga: ${DOM[k].cd} s.`:'Vença guardiões na Jornada.'));t='Na Jornada, cada guardião vencido desperta um dom. Leve dois por vez.'}
  else if(aba==3){l=Object.keys(MUT).map(k=>it(1,cv2(g=>celMut(g,k,17)),MUT[k].n,MUT[k].d));t='Aparecem na metade de cada fase da Jornada e a cada nível nos outros modos.'}
+ else if(aba==5){l=heranca(it,cv2);t=`Você tem ${LEG.e} de essência. Ela vem de missões, ninhos, marcadas, guardiãs e metas do dia, e melhora todas as suas linhagens na Jornada.`}
  else{l=Object.keys(FEITOS).map(k=>{const e=it(1,cv2(g=>{const on=COD.f[k];hexa(g,0,0,22,.52);g.fillStyle=on?'#ff8a4c':'#2b2026';g.fill();hexa(g,0,0,13,.52);g.fillStyle=on?'#ffe0b0':'#3a2b33';g.fill()}),FEITOS[k][0],FEITOS[k][1]+'.');if(!COD.f[k])e.className='off';return e});t=`${nF()} de ${Object.keys(FEITOS).length}. Feitos liberam padrões e brilhos para o corpo: em 3, 5, 7, 9 e 12.`}
  $('#cdT').textContent=t;$('#cdL').replaceChildren(...l)}
 const celMut=(g,k,r)=>{const m=MUT[k],i=Object.keys(MUT).indexOf(k);drawCell(g,{s:[1+.3*sin(i),1+.25*cos(i*2),1,1+.25*sin(i*3),1+.2*cos(i)],h:m.h,pat:i%5,b:0,p:[]},[],r,{sd:i*7,glow:.6})};
@@ -300,7 +301,7 @@ const emPe=()=>TOQ&&W<H&&!ficaEmPe;
 function deita(){const d=document.documentElement;if(TOQ&&!ficaEmPe&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation.lock('landscape')).catch(()=>{})}
 document.addEventListener('click',()=>{if(mode=='jogo'||mode=='hist')deita()});
 $('#vP').onclick=()=>{ficaEmPe=true};
-function extra(){const v=mode=='jogo'&&emPe();if($('#vire').hidden==v){$('#vire').hidden=!v;if(v)solta1()}if(mode=='escolha'&&esco)document.querySelectorAll('#eL canvas').forEach((c,i)=>{const q=esco.it[i],w=c.clientWidth;if(q&&w)pinta(c,g=>{g.translate(0,sin(T*1.6+i*2)*4);if(DOM[q.k]){drawCell(g,{s:[1,1,1,1,1],h:DOM[q.k].h,pat:5,b:0,p:[]},[],w*.3,{sd:i*5,glow:.5});drawDom(g,q.k,w*.19,T)}else celMut(g,q.k,w*.27)},w)})}
+function extra(){const v=mode=='jogo'&&emPe();if($('#vire').hidden==v){$('#vire').hidden=!v;if(v)solta1()}if(mode=='escolha'&&esco)document.querySelectorAll('#eL canvas').forEach((c,i)=>{const q=esco.it[i],w=c.clientWidth;if(q&&w)pinta(c,g=>{g.translate(0,sin(T*1.6+i*2)*4);if(q.pas)pasDes(g,q,w);else if(DOM[q.k]){drawCell(g,{s:[1,1,1,1,1],h:DOM[q.k].h,pat:5,b:0,p:[]},[],w*.3,{sd:i*5,glow:.5});drawDom(g,q.k,w*.19,T)}else celMut(g,q.k,w*.27)},w)})}
 
 /* ---------- história de abertura: seis cenas, toca ao criar uma linhagem ---------- */
 const HIST=[[6,'Antes de qualquer vida, este mundo era só pedra e fogo.'],[6,'Então choveu por mil anos. A água encheu a cratera e ficou.'],[7,'No fundo dormia a Mãe-Obsidiana. Do calor do seu sono nasceram os primeiros seres.'],[7,'Quatro guardiãs fecharam os caminhos até ela, para que nada a acordasse.'],[6.5,'Mas o sono está acabando. A cada dia a poça ferve um pouco mais.'],[7.5,'']];
@@ -395,5 +396,5 @@ cv.addEventListener('pointerdown',e=>{if(mode=='menu')migalhas.push({x:e.clientX
 addEventListener('pointermove',e=>{rato.x=e.clientX;rato.y=e.clientY;rato.on=1});
 addEventListener('keydown',e=>{if(mode=='escolha'&&'123'.includes(e.key)&&!e.repeat)pega(+e.key-1)});
 addEventListener('resize',arrumaMenu);
-if(!document.documentElement.requestFullscreen)$('#vD').hidden=true;if(TOQ)$('#use').textContent='Transformar-se';if(TOQ)$('#pausa p').textContent='Encoste o polegar no lado esquerdo e arraste para nadar. À direita, Impulso atravessa e quebra, e os dois botões ao lado usam seus dons. Na fonte termal aparece o botão de mudar a forma.';
-resize();arrumaMenu();go('menu');requestAnimationFrame(frame);
+if(!document.documentElement.requestFullscreen)$('#vD').hidden=true;if(TOQ)$('#use').textContent='Transformar-se';if(TOQ)$('#pausa p').textContent='Encoste o polegar no lado esquerdo e arraste para nadar. À direita, Impulso atravessa e quebra, e os dois botões ao lado usam seus dons. Na fonte termal aparece o botão de mudar a forma. O musgo verde cura.';
+
