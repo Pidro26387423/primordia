@@ -240,13 +240,13 @@ fieldset{border:0;padding:0;margin-top:22px;min-width:0}
   <button class="btn main" id="eOk">Emergir</button></div></div>
 </section>
 
-<section class="scr modal" id="pausa"><div class="laje l2"><div class="box"><h2>Pausa</h2><p>Nade com o mouse ou WASD. Clique ou espaço dá o impulso. Q e F usam seus dons, e o botão direito também usa o primeiro. Na fonte termal, E muda a sua forma. O musgo verde cura.</p><ul id="pI"></ul>
+<section class="scr modal" id="pausa"><div class="laje l2"><div class="box"><h2>Pausa</h2><p>Nade com o mouse ou WASD. Clique ou espaço dá o impulso. Q e F usam seus dons, e o botão direito também usa o primeiro. Na fonte termal você se cura, e E muda a sua forma. Nas salas, quem cura é o musgo verde.</p><ul id="pI"></ul>
  <div class="row"><button class="btn main" id="pRes">Voltar à poça</button><button class="btn" id="pEv">Evolução</button><button class="btn" id="pSet">Ajustes</button><button class="btn" id="pMenu"></button></div></div></div></section>
 
 <section class="scr modal" id="evol"><div class="laje"><div class="box"><h2>Evolução</h2><p id="vN"></p><div id="vX"><b id="vB"></b></div><div id="vL"></div><div class="row"><button class="btn back">Voltar</button></div></div></div></section>
 
 <section class="scr modal" id="fim"><div class="laje"><div class="box"><h2>A poça entra em erupção</h2><p id="ftxt"></p>
- <div class="row"><button class="btn main" id="fInf">Seguir no modo infinito</button><button class="btn" id="fCic">Novo ciclo, mais difícil</button><button class="btn" id="fMenu">Menu</button></div></div></div></section>
+ <div class="row"><button class="btn main" id="fInf">Seguir no modo infinito</button><button class="btn" id="fCic">Jornada completa, com tudo misturado</button><button class="btn" id="fMenu">Menu</button></div></div></div></section>
 
 <section class="scr modal" id="fimr"><div class="laje l3"><div class="box"><h2 id="fT"></h2><p id="fS"></p><ul id="fM"></ul>
  <div class="row"><button class="btn main" id="fD">De novo</button><button class="btn" id="fO">Outros modos</button></div></div></div></section>
@@ -296,11 +296,11 @@ const MUT={
  reg:{n:'Cicatriz rápida',h:130,m:3,d:'Recupera vida o tempo todo.'},ras:{n:'Rastro quente',h:18,m:1,d:'O impulso deixa água fervendo atrás.'},ima:{n:'Corrente interna',h:220,m:2,d:'Puxa a comida próxima.'},rec:{n:'Pulso acelerado',h:285,m:3,d:'Dons recarregam 18% mais rápido.'}};
 const KEYS=Object.keys(PART),ORDER=['agulha','ocelo','placa','sifao','anel','filtro','enxofre','tromba','leque','esporao','arco','broto','lanterna'];
 const STG=[
- {n:'Película',d:'A pele morna da poça',need:260,a:[.03,.08,.10],b:[.10,.36,.36]},
- {n:'Lodo morno',d:'O calor sobe em plumas',need:480,a:[.07,.07,.05],b:[.34,.34,.14]},
- {n:'Jardim de sílica',d:'Vidro que cresce no escuro',need:720,a:[.05,.05,.12],b:[.28,.24,.50]},
- {n:'Garganta',d:'A rocha se fecha ao redor',need:950,a:[.10,.04,.07],b:[.48,.16,.24]},
- {n:'Caldeira',d:'Algo antigo dorme aqui',need:1150,a:[.11,.04,.02],b:[.62,.25,.08]}];
+ {n:'Película',d:'A pele morna da poça',need:170,a:[.03,.08,.10],b:[.10,.36,.36]},
+ {n:'Lodo morno',d:'O calor sobe em plumas',need:300,a:[.07,.07,.05],b:[.34,.34,.14]},
+ {n:'Jardim de sílica',d:'Vidro que cresce no escuro',need:430,a:[.05,.05,.12],b:[.28,.24,.50]},
+ {n:'Garganta',d:'A rocha se fecha ao redor',need:560,a:[.10,.04,.07],b:[.48,.16,.24]},
+ {n:'Caldeira',d:'Algo antigo dorme aqui',need:660,a:[.11,.04,.02],b:[.62,.25,.08]}];
 const G=(s,h,pat,p,l=1)=>({s,h,pat,p:p.map(([t,a])=>({t,a,l}))});
 /* ia: foge | caca | investe */
 const SPC=[
@@ -359,7 +359,7 @@ const TOQ=matchMedia('(pointer:coarse)').matches;
 for(const o of[PART,DOM,MUT])Object.setPrototypeOf(o,null);
 function clean(o){try{const n=(v,a,b,d=a)=>Number.isFinite(+v)?clamp(+v,a,b):d,g=o.g,unl=[...new Set(['fita','cilio',...o.unl])].filter(k=>PART[k]),stage=n(o.stage,0,4)|0,pw=[...new Set(['pulso',...(o.pw||DK.slice(0,stage))])].filter(k=>DOM[k]);
  const r={name:String(o.name).slice(0,18)||'Brasa',stage,top:n(o.top,stage,4,stage)|0,bio:n(o.bio,0,STG[stage].need),min:n(o.min,0,9999,30),unl,diff:n(o.diff,0,2,1)|0,kills:n(o.kills,0,1e6)|0,time:n(o.time,0,1e8),won:n(o.won,0,999)|0,endless:!!o.endless,
-  pw,eq:[...new Set(o.eq||pw)].filter(k=>pw.includes(k)).slice(0,2),mut:Object.fromEntries(Object.keys(MUT).map(k=>[k,n(o.mut&&o.mut[k],0,MUT[k].m,0)|0]).filter(q=>q[1])),mm:n(o.mm,0,5,stage)|0,ob:n(o.ob,0,9)|0,cic:n(o.cic,0,99)|0,ms:n(o.ms,0,1e6)|0,pas:/^[a-z]{0,8}$/.test(o.pas||'')?o.pas||'':'',al:(Array.isArray(o.al)?o.al:[]).slice(0,2).map(a=>({i:n(a.i,2,6)|0,n:n(a.n,0,9)|0})),dn:Object.fromEntries(DK.map(k=>[k,n(o.dn&&o.dn[k],0,2,0)|0]).filter(q=>q[1])),nv:n(o.nv,0,999,Object.values(o.mut||{}).reduce((s,v)=>s+(+v||0),0))|0,xp:n(o.xp,0,1e5),ev:n(o.ev,0,20)|0,fu:Object.fromEntries(['fornalha','sanguessuga','tempestade','fortaleza','gravidade','geleira'].filter(k=>o.fu&&o.fu[k]).map(k=>[k,1])),pend:!!o.pend||!o.pw&&stage>0,
+  pw,eq:[...new Set(o.eq||pw)].filter(k=>pw.includes(k)).slice(0,2),mut:Object.fromEntries(Object.keys(MUT).map(k=>[k,n(o.mut&&o.mut[k],0,MUT[k].m,0)|0]).filter(q=>q[1])),mm:n(o.mm,0,5,stage)|0,ob:n(o.ob,0,9)|0,cic:n(o.cic,0,99)|0,tudo:o.tudo?1:0,ms:n(o.ms,0,1e6)|0,pas:/^[a-z]{0,8}$/.test(o.pas||'')?o.pas||'':'',al:(Array.isArray(o.al)?o.al:[]).slice(0,2).map(a=>({i:n(a.i,2,6)|0,n:n(a.n,0,9)|0})),dn:Object.fromEntries(DK.map(k=>[k,n(o.dn&&o.dn[k],0,2,0)|0]).filter(q=>q[1])),nv:n(o.nv,0,999,Object.values(o.mut||{}).reduce((s,v)=>s+(+v||0),0))|0,xp:n(o.xp,0,1e5),ev:n(o.ev,0,20)|0,fu:Object.fromEntries(['fornalha','sanguessuga','tempestade','fortaleza','gravidade','geleira'].filter(k=>o.fu&&o.fu[k]).map(k=>[k,1])),pend:!!o.pend||!o.pw&&stage>0,
   g:{s:[0,1,2,3,4].map(i=>n(g.s[i],.6,1.6,1)),h:n(g.h,0,359),pat:n(g.pat,0,4)|0,b:n(g.b,0,3)|0,p:g.p.slice(0,20).filter(p=>PART[p.t]).map(p=>({t:p.t,a:n(p.a,0,PI),l:n(p.l,1,3)|0})).sort((a,b)=>(PART[b.t].k=='boca')-(PART[a.t].k=='boca'))}};
  refit(r.g,4+r.top);if(!r.g.p.some(p=>PART[p.t].k=='boca'))return null;while(cost(r.g)>r.min&&r.g.p.some(p=>p.l>1))r.g.p.find(p=>p.l>1).l--;return r}catch{return null}}
 const old=load('prim.save',null),SL=load('prim.slots',[old,null,null]).slice(0,3).map(o=>o&&clean(o));while(SL.length<3)SL.push(null);
@@ -515,7 +515,7 @@ let WR=1500,P,guard=null,adv=0,npc=[],food=[],vents=[],plumes=[],crys=[],frag=[]
 const spot=(m=0,R=WR-120)=>{let a,r,i=0,p;do{a=random()*TAU;r=Math.sqrt(random())*R;p={x:cos(a)*r,y:sin(a)*r}}while(++i<30&&((P&&hypot(p.x-P.x,p.y-P.y)<m)||(boss&&r<420)||naRocha(p.x,p.y,50)));return p};
 function mk(g,size,at,extra){const b=build(g),R=22*size,o={g,...b,size,R,...at,vx:0,vy:0,a:random()*TAU,hpM:b.st.hp*size**1.2,inv:0,dash:0,cd:0,arcT:0,sd:random()*99,flash:0,...extra};o.hp=o.hpM;return o}
 function makeP(at){const o=P&&P.hp>0?P.hp/P.hpM:1;P=mk(S.g,run?runTam():1+.45*min(1,S.bio/STG[S.stage].need),at,{me:1,pl:1,a:P?P.a:0,pc:P?P.pc:[0,0]});mutP();P.hp=P.hpM*o}
-function spawn(){const pl=POOL[run&&run.pl!=null?run.pl:S.stage],q=i=>npc.filter(n=>n.tier==i).length,t=q(2)<3+(S.diff>1)+(pas().cz||0)?2:q(1)<5?1:0,sp=SPC[pick(pl[t])],sz=sp.z?sp.z*rnd(.9,1.1):t==0?rnd(.5,.8):t==1?rnd(.9,1.25):rnd(1.5,2)+(S.stage*.05);
+function spawn(){const pl=POOL[run&&run.pl!=null?run.pl:S.stage],q=i=>npc.filter(n=>n.tier==i).length,t=q(2)<3+(S.diff>1)+(pas().cz||0)?2:q(1)<5?1:0,sp=SPC[pick(simples()?pl[t].filter(i=>i<12):pl[t])],sz=sp.z?sp.z*rnd(.9,1.1):t==0?rnd(.5,.8):t==1?rnd(.9,1.25):rnd(1.5,2)+(S.stage*.05);
  const n=mk({...sp.g,p:sp.g.p.map(p=>({...p,l:t==2&&S.stage>2?2:1})),h:(sp.g.h+rnd(-14,14)+360)%360},sz,spot(min(820,WR*.7)),{sp,tier:t,ai:0,rest:0,wind:0,tx:0,ty:0});npc.push(n);vidaSpawn(n);if(sp.ia=='cardume')turma(n)}
 function addFood(n){while(n>0){const c=spot(300,WR-230);for(let i=0;i<7&&n>0;i++,n--)food.push({x:c.x+rnd(-90,90),y:c.y+rnd(-90,90),k:0,v:1.6,s:random()*9,vx:0,vy:0})}}
 const locked=()=>run?[]:ORDER.filter(k=>!S.unl.includes(k));
@@ -527,8 +527,8 @@ function enter(){
  addFood(110);for(let i=0;i<20;i++)spawn();for(let i=0;i<3;i++)addCrys();
  for(let i=0;i<S.stage*4;i++){let p,n=0;do p=spot(260);while(++n<20&&vents.some(v=>hypot(v.x-p.x,v.y-p.y)<230));plumes.push({...p,r:rnd(70,110),t:rnd(0,6)})}
  vidaEntra();chama()}
-function wakeG(i=S.stage){const alt=(!run||run.b=='abis')&&random()<.5,s=(alt?GDB:GD)[i],a=random()*TAU,m=min(900,WR*.62),o=foraRocha({x:clamp(P.x+cos(a)*620,-m,m),y:clamp(P.y+sin(a)*620,-m,m)});guard=mk(s.g,s.z,o,{sp:s,gd:i+1,alt,tm:3,stun:0,tier:9,ai:9,rest:0,wind:0});guard.hp=guard.hpM=s.hp*(run?.75:(i?1.35:2)*(1+.3*ciclo()));npc.push(guard);toast(`${s.n} guarda a passagem. ${s.d}`,7000);FX.boom()}
-function thinkG(n,dt){const dx=P.x-n.x,dy=P.y-n.y,d=hypot(dx,dy)||1,w=atan2(dy,dx),L=S.diff*.12+1,fu=!run&&n.hp<n.hpM/2;if(fu&&!n.fu){n.fu=1;toast(`${n.sp.n} se enfureceu.`,2600);FX.boom();shake=max(shake,.5)}n.tm-=dt*(fu?1.4:1);n.tg=P;let want=w,th=.55;if(dead||vents.some(v=>hypot(v.x-P.x,v.y-P.y)<150)&&d<330){swim(n,w+PI,.4,dt);return}
+function wakeG(i=S.stage){const alt=!simples()&&(!run||run.b=='abis')&&random()<.5,s=(alt?GDB:GD)[i],a=random()*TAU,m=min(900,WR*.62),o=foraRocha({x:clamp(P.x+cos(a)*620,-m,m),y:clamp(P.y+sin(a)*620,-m,m)});guard=mk(s.g,s.z,o,{sp:s,gd:i+1,alt,tm:3,stun:0,tier:9,ai:9,rest:0,wind:0});guard.hp=guard.hpM=s.hp*(run?.75:simples()?1:(i?1.35:2)*(1+.3*ciclo()));if(!run){alvs=[];sorv=null};npc.push(guard);toast(`${s.n} guarda a passagem. ${s.d}`,7000);FX.boom()}
+function thinkG(n,dt){const dx=P.x-n.x,dy=P.y-n.y,d=hypot(dx,dy)||1,w=atan2(dy,dx),L=S.diff*.12+1,fu=!run&&!simples()&&n.hp<n.hpM/2;if(fu&&!n.fu){n.fu=1;toast(`${n.sp.n} se enfureceu.`,2600);FX.boom();shake=max(shake,.5)}n.tm-=dt*(fu?1.4:1);n.tg=P;let want=w,th=.55;if(dead||vents.some(v=>hypot(v.x-P.x,v.y-P.y)<150)&&d<330){swim(n,w+PI,.4,dt);return}
  const sh=(a,v,l)=>shards.push({x:n.x+cos(a)*n.R,y:n.y+sin(a)*n.R,vx:cos(a)*v*L,vy:sin(a)*v*L,l,d:8+n.gd});
  if(n.alt){thinkB(n,dt,d,w,sh,fu);return}
  if(n.gd==1){want=w+(d<280?1.2:0);if(n.tm<=0){n.tm=3.2;for(let i=0;i<9;i++)sh(n.a+i/9*TAU,125,3.4);hiss(.25,2200,.2)}}
@@ -536,13 +536,13 @@ function thinkG(n,dt){const dx=P.x-n.x,dy=P.y-n.y,d=hypot(dx,dy)||1,w=atan2(dy,d
  else if(n.gd==3){n.sp1=(n.sp1||0)+dt;if(n.tm<=0)n.tm=5;if(n.tm>2.7){th=.1;want=n.a+1;n.em=(n.em||0)-dt;if(n.em<=0){n.em=.13;sh(n.sp1*2.6,150,3.6);sh(n.sp1*2.6+PI,150,3.6)}}}
  else{if(n.tm<=0)n.tm=6;if(n.tm>3.4){th=.25;if(d<520){P.x-=dx/d*88*dt;P.y-=dy/d*88*dt}n.em=1}else if(n.em){n.em=0;for(let i=0;i<4;i++)plumes.push({x:P.x+(i?rnd(-170,170):0),y:P.y+(i?rnd(-170,170):0),r:78,t:3.5,tmp:1})}}
  swim(n,want,th,dt)}
-function wake(){boss={x:0,y:0,r:210,a:0,ph:0,t:3,tot:6*(run?52:78*(1+.3*ciclo())),fl:0};boss.n=Array.from({length:6},()=>({hp:boss.tot/6}));npc=npc.filter(n=>hypot(n.x,n.y)>500);food=food.filter(f=>hypot(f.x,f.y)>300);toast('A Mãe-Obsidiana despertou no centro da caldeira. Fira os nós de brasa quando ela se abrir.',7000);FX.boom();shake=1}
+function wake(){boss={x:0,y:0,r:210,a:0,ph:0,t:3,tot:6*(run?52:simples()?52*(1+.4*(S.won||0)):78*(1+.3*ciclo())),fl:0};boss.n=Array.from({length:6},()=>({hp:boss.tot/6}));npc=npc.filter(n=>n.fx!='no'&&hypot(n.x,n.y)>500);food=food.filter(f=>hypot(f.x,f.y)>300);toast('A Mãe-Obsidiana despertou no centro da caldeira. Fira os nós de brasa quando ela se abrir.',7000);FX.boom();shake=1}
 function start(){run=null;caiu=false;go('jogo');enter();if(S.pend){escolha('dom',()=>openEdit(true));return}const s=STG[S.stage];if(!boss&&!guard)toast(`${s.n}. ${s.d}.`);tip=S.stage||S.bio>5?9:0}
 
 function puff(px,py,n,h,sp=90,l=.7){for(let i=0;i<n&&parts.length<350;i++){const a=random()*TAU,v=rnd(.2,1)*sp;parts.push({x:px,y:py,vx:cos(a)*v,vy:sin(a)*v,l:l*rnd(.6,1.2),h,r:rnd(2,5)})}}
-function gain(v){if(run){runGanho(v);return}const need=STG[S.stage].need,o=S.bio;S.bio=min(need,S.bio+v);S.min+=v/16*(pas().min||1);P.hp=min(P.hpM,P.hp+v*.8);
+function gain(v){if(run){runGanho(v);return}const need=STG[S.stage].need,o=S.bio;S.bio=min(need,S.bio+v);S.min+=simples()?v/12:v/16*(pas().min||1);P.hp=min(P.hpM,P.hp+v*.8);
  const sz=1+.45*S.bio/need;P.hpM*=(sz/P.size)**1.2;P.size=sz;P.R=22*sz;
- ganhaXp(v);
+ if(simples()){if(S.bio>=need/2)mutMeio()}else ganhaXp(v);
  if(S.bio>=need)chama()}
 function unlock(t){if(!t||S.unl.includes(t)){S.min+=8;toast('+8 minerais');FX.glass();return}S.unl.push(t);FX.get();toast(`Nova peça: ${PART[t].n}. Leve-a a uma fonte termal.`,5000);save();if(KEYS.every(k=>S.unl.includes(k)))feito('pecas')}
 function dealt(A,d){let s=0;A.ven=0;for(const p of A.all){const k=abs(norm(p.a-d)),m=LV[p.l||1];if(p.t=='agulha'&&k<.6)s+=15*m;if(p.t=='anel'&&k<.75)s+=10*m;if(p.t=='tromba'&&k<.75)s+=5*m;if(p.t=='esporao'&&k<.6){s+=7*m;A.ven=1}}
@@ -556,7 +556,7 @@ function hurt(V,d,from,ang){if(V.inv>0||V.hp<=0||d<=0||net&&!net.host||!valeGolp
 /* morrer na Jornada devolve ao andar anterior, com metade do caminho andado */
 let caiu=false;
 function die(V){puff(V.x,V.y,26,V.g.h,170,1.1);if(V.net){morreNet(V);return}
- abate(V);vidaAbate(V);if(V.me){dead=2;if(run&&fimDaVez())return;FX.die();if(run){toast('Sua membrana se rompeu.',2000);return}S.top=max(S.top||0,S.stage);if(caiu=S.stage>0){S.stage--;S.bio=STG[S.stage].need/2;S.ob=OBJ[S.stage].q;S.pas='';toast(`Sua membrana se rompeu. Você sobe de volta para ${STG[S.stage].n}.`)}else{S.bio*=guard?1:1-DIFF[S.diff].lose;toast('Sua membrana se rompeu. A fonte termal guarda a sua forma.')}save();return}
+ abate(V);vidaAbate(V);if(V.me){dead=2;if(run&&fimDaVez())return;FX.die();if(run){toast('Sua membrana se rompeu.',2000);return}S.top=max(S.top||0,S.stage);if(caiu=S.stage>0){S.stage--;S.bio=STG[S.stage].need/2;S.ob=0;S.pas='';toast(`Sua membrana se rompeu. Você sobe de volta para ${STG[S.stage].n}.`)}else{S.bio*=guard?1:1-DIFF[S.diff].lose;toast('Sua membrana se rompeu. A fonte termal guarda a sua forma.')}save();return}
  if(V.gd&&run){guard=null;shards=[];FX.boom();shake=1;runGuard()}else if(V.gd){guard=null;adv=2.6;shards=[];S.min+=12;FX.boom();shake=1;const l=locked()[0];l?unlock(l):toast(`${V.sp.n} se desfez. A passagem está aberta.`)}
  const n=Math.round(2+V.size*3);for(let i=0;i<n;i++)food.push({x:V.x+rnd(-1,1)*V.R,y:V.y+rnd(-1,1)*V.R,vx:rnd(-50,50),vy:rnd(-50,50),k:1,v:1.6,s:random()*9,h:V.g.h,l:40});
  if(V.by&&V.by.me&&!V.gd){S.kills++;const c=[...new Set(V.g.p.map(p=>p.t))].filter(t=>!S.unl.includes(t)&&!frag.some(f=>f.t==t));if(!run&&c.length&&random()<.3)frag.push({x:V.x,y:V.y,t:pick(c)})}}
@@ -620,7 +620,7 @@ function step(dt){
  frag=frag.filter(f=>{f.w=(f.w||0)-dt;const d=hypot(f.x-P.x,f.y-P.y);if(dead||f.w>0)return true;if(d<150){f.x+=(P.x-f.x)*dt*4;f.y+=(P.y-f.y)*dt*4}if(d<P.R+16){run?cristal():unlock(f.t);return false}return true});
  if(crys.length<(locked().length?3:2)&&random()<dt*.05)addCrys();
  /* fontes, plumas, nuvens */
- let near=false;for(const v of vents){if(!dead&&hypot(v.x-P.x,v.y-P.y)<115){near=true;P.hp=min(P.hpM,P.hp+P.hpM*(run?.05:.03)*dt)}}if(run&&run.k!='vive')near=false;
+ let near=false;for(const v of vents){if(!dead&&hypot(v.x-P.x,v.y-P.y)<115){near=true;P.hp=min(P.hpM,P.hp+P.hpM*(run?.05:simples()?.09:.03)*dt)}}if(run&&run.k!='vive')near=false;
  $('#use').style.display=near?'block':'none';step.near=near;
  for(const p of plumes){p.t+=dt;if(p.t>=6){p.t-=6;if(p.tmp)p.off=1}if(p.off)continue;if(p.t>5){if(!p.b){p.b=1;if(hypot(p.x-P.x,p.y-P.y)<600)hiss(.8,260,.25)}for(const c of L)if(hypot(c.x-p.x,c.y-p.y)<p.r+c.R*.4){hurt(c,17+c.hpM*.05,c.me?null:P.hp>0&&c.tg==P?P:null);const d=hypot(c.x-p.x,c.y-p.y)||1;c.vx+=(c.x-p.x)/d*500*dt;c.vy+=(c.y-p.y)/d*500*dt}}else p.b=0}
  plumes=plumes.filter(p=>!p.off);clouds=clouds.filter(c=>{c.l-=dt;for(const n of L)if(n!=c.o&&n.sp!=(c.o.sp||0)&&hypot(n.x-c.x,n.y-c.y)<c.r)hurt(n,5,c.o);return c.l>0});
@@ -629,7 +629,7 @@ function step(dt){
  if(boss)bossStep(dt);if(mode!='jogo')return;if(run){runStep(dt);if(mode!='jogo')return}mais(dt);if(mode!='jogo')return;vida(dt);if(mode!='jogo')return;
  if(pm>0&&!dead&&(pm-=dt)<=0){pm=0;escolha('mut',()=>{if(!run)S.mm=S.stage+1;save();go('jogo')});return}
  /* dicas iniciais */
- if(tip<9){const c=[()=>S.time>1.5&&toast(S.g.p.some(p=>p.t=='filtro')?(TOQ?'Use o joystick':'Mova o mouse')+' para nadar. Encoste a boca nos esporos verdes.':(TOQ?'Use o joystick':'Mova o mouse')+' para nadar. Morda seres menores e coma o gel que soltam.',6000),()=>S.bio>7&&toast((TOQ?'O botão Impulso acelera você':'Clique ou espaço dá um impulso')+'. Quebre cristais para achar peças.',6000),()=>S.bio>18&&toast('A seta de brasa aponta a fonte termal: ali você muda de forma. Para se curar, procure o musgo verde.',6000),()=>S.bio>30&&toast(`Aperte Q ou o botão direito para usar seu dom: ${DOM[S.eq[0]||'pulso'].n}.`,6000)][tip];if(!c)tip=9;else if(c()!==false)tip++}
+ if(tip<9){const c=[()=>S.time>1.5&&toast(S.g.p.some(p=>p.t=='filtro')?(TOQ?'Use o joystick':'Mova o mouse')+' para nadar. Encoste a boca nos esporos verdes.':(TOQ?'Use o joystick':'Mova o mouse')+' para nadar. Morda seres menores e coma o gel que soltam.',6000),()=>S.bio>7&&toast((TOQ?'O botão Impulso acelera você':'Clique ou espaço dá um impulso')+'. Quebre cristais para achar peças.',6000),()=>S.bio>18&&toast('A seta de brasa aponta a fonte termal: ali você se cura e muda de forma.',6000),()=>S.bio>30&&toast(`Aperte Q ou o botão direito para usar seu dom: ${DOM[S.eq[0]||'pulso'].n}.`,6000)][tip];if(!c)tip=9;else if(c()!==false)tip++}
  if(adv>0&&!dead&&(adv-=dt)<=0){desce();return}
  if((saveT+=dt)>8){saveT=0;save();store('prim.cod',COD)}
 }
@@ -689,7 +689,7 @@ function drawBoss(){const b=boss,op=b.ph==2,r=b.r;glow(x,0,0,r*2,12,op?.8:.4);
 const dEl=$('#depth');STG.forEach(()=>{const i=document.createElement('i');i.append(document.createElement('b'));dEl.append(i)});
 const [hpB,cdB]=document.querySelectorAll('#vit b');
 function hud(){if(net){hpB.style.width=max(0,P.hp/P.hpM*100)+'%';cdB.style.width=(1-clamp(P.cd/(2.1/P.st.dash),0,1))*100+'%';hudMais();hudNet();return}hudMais();[...dEl.children].forEach((i,k)=>i.firstChild.style.height=(k<S.stage?100:k==S.stage?S.bio/STG[k].need*100:0)+'%');hpB.style.width=max(0,P.hp/P.hpM*100)+'%';cdB.style.width=(1-clamp(P.cd/(2.1/P.st.dash),0,1))*100+'%';
- $('#place strong').textContent=run?run.n:STG[S.stage].n;$('#place span').textContent=run?Object.keys(run.mods).map(k=>MODS[k]).join(', '):`${S.name}, nível ${S.nv||0}`;$('#xpB').style.width=run?'0':(S.xp||0)/xpNec()*100+'%';$('#mins').textContent=(S.min|0)+' minerais';const b=boss?[`Mãe-Obsidiana`,boss.n.reduce((a,n)=>a+max(0,n.hp),0)/boss.tot]:guard?[guard.sp.n,guard.hp/guard.hpM]:0;$('#gbar').style.display=b?'block':'none';if(b){$('#gbar span').textContent=b[0];$('#gbar b').style.width=b[1]*100+'%'}}
+ $('#place strong').textContent=run?run.n:STG[S.stage].n;$('#place span').textContent=run?Object.keys(run.mods).map(k=>MODS[k]).join(', '):simples()?S.name:`${S.name}, nível ${S.nv||0}`;$('#xpB').parentNode.style.display=simples()?'none':'';$('#xpB').style.width=run?'0':(S.xp||0)/xpNec()*100+'%';$('#mins').textContent=(S.min|0)+' minerais';const b=boss?[`Mãe-Obsidiana`,boss.n.reduce((a,n)=>a+max(0,n.hp),0)/boss.tot]:guard?[guard.sp.n,guard.hp/guard.hpM]:0;$('#gbar').style.display=b?'block':'none';if(b){$('#gbar span').textContent=b[0];$('#gbar b').style.width=b[1]*100+'%'}}
 
 /* ---------- editor ---------- */
 let E=null;
