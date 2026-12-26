@@ -43,9 +43,9 @@ const MIS={
  cor:{e:'cor',q:()=>1,t:20,n:'Chegue à marca antes do tempo acabar',ini(){let p,i=0;do p=longe(520);while(++i<25&&hypot(p.x-P.x,p.y-P.y)>1000);mis.a={...p};mis.t=hypot(p.x-P.x,p.y-P.y)/P.st.v+5}}};
 let mis=null,misT=20,misU='';
 function novaMis(){const l=Object.keys(MIS).filter(k=>k!=misU&&(!MIS[k].ok||MIS[k].ok())),k=pick(l),m=MIS[k];misU=k;mis={k,p:0,q:m.q(),t:m.t};if(m.ini)m.ini();toast(`Missão: ${m.n.toLowerCase()}.`,4500);FX.glass()}
-function cumpre(){const n=(5+2*S.stage)*(R1('moeda')?2:1);const a=mis.a;mis=null;misT=rnd(16,28);S.min+=n;S.ms=(S.ms||0)+1;P.hp=min(P.hpM,P.hp+P.hpM*.2);essencia(2);FX.up();let t=`Missão cumprida. +${n} minerais.`;
+function cumpre(){const n=(5+2*S.stage)*(R1('moeda')?2:1);const a=mis.a;mis=null;misT=rnd(16,28);S.min+=n;S.ms=(S.ms||0)+1;P.hp=min(P.hpM,P.hp+P.hpM*.2);essencia(2);ganhaXp(22);FX.up();let t=`Missão cumprida. +${n} minerais.`;
  if(a&&a.fx=='filhote'){npc=npc.filter(q=>q!=a);if(ganhaAliada(a.x,a.y))t='Missão cumprida. O filhote cresceu e vai nadar com você.'}
- if(S.ms%3==0){muts++;t+=' Seu corpo vai mudar.'}else if(S.ms%5==0)rels++;toast(t,4500);if(S.ms>=15)feito('missoes');save();conta('missao')}
+ if(S.ms%3==0){ganhaXp(60);t+=' Bônus de 60 de experiência.'}else if(S.ms%5==0)rels++;toast(t,4500);if(S.ms>=15)feito('missoes');save();conta('missao')}
 function falha(m){if(mis&&mis.a&&mis.a.fx=='filhote')npc=npc.filter(q=>q!=mis.a);mis=null;misT=rnd(14,24);toast(m,2600)}
 const zeraMis=k=>{if(mis&&mis.k==k&&mis.p>0){mis.p=0;toast('A contagem da missão voltou ao começo.',1800)}};
 
@@ -138,7 +138,7 @@ function vidaAbate(V){if(net)return;const eu=V.by&&(V.by.me||V.by.ami);
  if(V.fx=='ami'){S.al=(S.al||[]).filter(a=>a!=V.al);toast(`${NOMES[V.al.n]} se desfez.`,3200);if(!run)save();return}
  if(V.fx=='filhote'){if(mis&&mis.a==V)falha('O filhote não resistiu.');return}
  if(V.riv&&run&&eu){S.riv.nv=min(12,S.riv.nv+1);run.i++;run.esp=3;pm=1;P.hp=min(P.hpM,P.hp+P.hpM*.4);essencia(1);if(run.i==1||run.i%3==0)toast(`${nomeR()} caiu. Ela já se refaz.`,2600);S.kills++;return}
- if(!eu)return;if(R1('espira')&&V.by.me)P.cd=0;if(!V.fixo)conta('mata');
+ if(!eu)return;ganhaXp(V.gd?45:V.riv?40:6*V.size*(V.mar?2.2:1));if(V.by.me){if(R1('espira'))P.cd=0;if(Fz('sanguessuga')&&!dead)P.hp=min(P.hpM,P.hp+P.hpM*.08)}if(!V.fixo)conta('mata');
  if(V.fx=='ouro'){conta('ouro');feito('ouro');essencia(2);if(!run)S.min+=15;else P.pc=[0,0];for(let i=0;i<8;i++)food.push({x:V.x,y:V.y,vx:rnd(-90,90),vy:rnd(-90,90),k:1,v:2.6,s:random()*9,l:40});FX.up();toast(run?'Você alcançou a Dourada. Dons recarregados.':'Você alcançou a Dourada. +15 minerais.',3500);return}if(V.gd){conta('gd');essencia(run?1:4)}
  if(V.mar){S.min+=run?0:4;essencia(1);conta('marca');for(let i=0;i<5;i++)food.push({x:V.x,y:V.y,vx:rnd(-90,90),vy:rnd(-90,90),k:1,v:2.4,s:random()*9,l:40});if(run&&run.b=='fren')runPonto(60,1)}
  if(V.fx=='no')avanca(V.x,V.y);
@@ -147,9 +147,9 @@ function vidaAbate(V){if(net)return;const eu=V.by&&(V.by.me||V.by.ami);
  if(V.riv){S.riv.nv=min(12,S.riv.nv+1);S.riv.v=(S.riv.v||0)+1;S.min+=12;essencia(6);rels++;feito('rival');const a=S.stage==4&&ganhaAliada(V.x,V.y);toast(a?`${nomeR()} se rendeu e deixou ${a} com você para a última luta.`:`${nomeR()} caiu. +12 minerais, e deixou uma relíquia.`,5500);save()}}
 
 /* ---------- passo da Jornada ---------- */
-function vida(dt){if((legT+=dt)>9){legT=0;salvaLeg()}if(evt&&evt.k=='brasas'&&!dead){P.pc[0]-=2*dt;P.pc[1]-=2*dt;if(random()<dt*6)puff(P.x+rnd(-60,60),P.y+rnd(-60,60),1,24,60)}if(run)return;
+function vida(dt){if((legT+=dt)>9){legT=0;salvaLeg()}if(evt&&evt.k=='brasas'&&!dead){P.pc[0]-=2*dt;P.pc[1]-=2*dt;if(random()<dt*6)puff(P.x+rnd(-60,60),P.y+rnd(-60,60),1,24,60)}if(Fz('gravidade')&&!dead)for(const n of npc)if(!n.ami&&!n.gd&&hypot(n.x-P.x,n.y-P.y)<200)n.slow=max(n.slow||0,.15);if(run)return;
  if(rels>0&&!dead&&pm<=0&&adv<=0){rels--;escolha('rel',()=>{save();go('jogo')});return}
- if(muts>0&&!dead&&pm<=0&&adv<=0){muts--;escolha('mut',()=>{save();go('jogo')});return}
+ if(S.ev>0&&!dead&&pm<=0&&adv<=0&&(evE+=dt)>.7){evE=0;S.ev--;escolha('mut',()=>{save();go('jogo')});return}
  musgo(dt,dead?npc.filter(n=>n.ami):[P,...npc.filter(n=>n.ami)]);objetivo(dt);
  if(boss&&!boss.ref&&boss.n.filter(n=>n.hp>0).length<=3){boss.ref=1;cacadoras(3);toast('A Mãe-Obsidiana chamou as filhas.',3500)}
  if(ninT>0&&!guard&&!boss&&(ninT-=dt)<=0&&npc.filter(n=>n.fx=='ninho').length<2)poeNinho();
@@ -216,16 +216,16 @@ function abreSala(){const o=$('#oModo');o.style.display=criei?'':'none';if(criei
 const REL={eco:{n:'Concha de eco',h:195,d:'Às vezes um dom usado volta na hora.'},dente:{n:'Dente antigo',h:350,d:'Fere muito mais quem já está quase vencido.'},olho:{n:'Olho paciente',h:265,d:'Depois de 4 s sem ferir ninguém, o próximo golpe vale o dobro.'},casulo:{n:'Casulo de sílica',h:180,d:'A cada 20 s, o primeiro golpe que você leva não conta.'},brasao:{n:'Coração de brasa',h:14,d:'Com pouca vida, você fere 50% mais.'},
  espira:{n:'Espiral viva',h:48,d:'Vencer um rival devolve o impulso.'},polen:{n:'Bolsa de pólen',h:120,d:'A cada 25 bocados, dois filhotes caçam por você.'},vidro:{n:'Pele estilhaçada',h:210,d:'Ferida, você lança estilhaços em volta.'},moeda:{n:'Seixo de ouro',h:42,d:'Missões rendem o dobro de minerais.'},laco:{n:'Laço de colônia',h:150,d:'Aliadas têm mais vida e ferem mais.'},tinta:{n:'Tinta escura',h:285,d:'O impulso esconde você por um instante.'}};
 Object.setPrototypeOf(REL,null);COD.r=COD.r||{};
-let rels=0,ultG=-9,ultC=-99,ultV=-9,bocados=0;
+let evE=0,rels=0,ultG=-9,ultC=-99,ultV=-9,bocados=0;
 const R1=k=>!net&&S&&S.rel?S.rel.includes(k):false,nivD=k=>!net&&S&&S.dn?S.dn[k]|0:0;
 function itens(t){return t=='pas'?sorteia(Object.keys(PASS)).slice(0,2).map(k=>({k,pas:1,...PASS[k]})):sorteia(Object.keys(REL).filter(k=>!R1(k))).slice(0,3).map(k=>({k,rel:1,...REL[k]}))}
 function titulo(t){const s=S.rel||[];return t=='pas'?['Duas passagens se abrem','Cada uma tem seu risco e seu prêmio.']:['Uma relíquia no fundo',s.length>2?`Você já leva três. A nova entra no lugar de ${REL[s[0]].n}.`:'Escolha uma. Você pode levar até três.']}
 function pegaRel(k){S.rel=[...(S.rel||[]),k].slice(-3);COD.r[k]=1;store('prim.cod',COD);if(Object.keys(REL).every(q=>COD.r[q]))feito('reliq')}
 /* dons já despertos podem subir até o nível 3 */
-const subidas=()=>run&&run.b!='abis'?[]:S.eq.filter(k=>DOM[k]&&nivD(k)<2).map(k=>({k,up:1,h:DOM[k].h,n:`${DOM[k].n} ${nivD(k)+2}`,d:'Esse dom fica 30% mais forte e recarrega antes.'}));
+const subidas=()=>run&&run.b!='abis'?[]:S.eq.filter(k=>DOM[k]&&nivD(k)<2).map(k=>({k,up:1,h:DOM[k].h,n:`${DOM[k].n} ${algarismo(nivD(k)+2)}`,d:'Esse dom fica 30% mais forte e recarrega antes.'}));
 function sobeDom(k){S.dn={...(S.dn||{}),[k]:nivD(k)+1}}
-function ferePor(V,d,from){if(R1('dente')&&V.hp<V.hpM*.3&&!V.gd&&!V.riv)d*=2.5;if(R1('olho')&&T-ultG>4)d*=2;ultG=T;if(R1('brasao')&&P.hp<P.hpM*.35)d*=1.5;return d}
-function levaGolpe(d){if(R1('casulo')&&T-ultC>20){ultC=T;P.inv=.65;ondas.push({x:P.x,y:P.y,r:P.R,m:90,l:.4,h:180});FX.glass();return 0}if(R1('vidro')&&T-ultV>1.5){ultV=T;for(let i=0;i<8;i++){const a=i*TAU/8;tiros.push({x:P.x+cos(a)*P.R,y:P.y+sin(a)*P.R,vx:cos(a)*360,vy:sin(a)*360,l:.7,o:P,d:9})}}return d}
+function ferePor(V,d,from){if(R1('dente')&&V.hp<V.hpM*.3&&!V.gd&&!V.riv)d*=2.5;if(R1('olho')&&T-ultG>4)d*=2;ultG=T;if(Fz('geleira')&&V.slow>0)d*=1.4;if(R1('brasao')&&P.hp<P.hpM*.35)d*=1.5;return d}
+function levaGolpe(d){if(Fz('fortaleza')){if(T-ultF<1.6)d*=.45;else ultF=T}if(R1('casulo')&&T-ultC>20){ultC=T;P.inv=.65;ondas.push({x:P.x,y:P.y,r:P.R,m:90,l:.4,h:180});FX.glass();return 0}if(R1('vidro')&&T-ultV>1.5){ultV=T;for(let i=0;i<8;i++){const a=i*TAU/8;tiros.push({x:P.x+cos(a)*P.R,y:P.y+sin(a)*P.R,vx:cos(a)*360,vy:sin(a)*360,l:.7,o:P,d:9})}}return d}
 function relDes(g,q,w){const i=Object.keys(REL).indexOf(q.k),n=3+i%5;glow(g,0,0,w*.45,q.h,.7);hexa(g,0,0,w*.34,.52);g.fillStyle='#20151c';g.fill();g.lineWidth=2.5;g.strokeStyle=`hsl(${q.h},65%,62%)`;g.stroke();g.beginPath();for(let j=0;j<n*2;j++){const a=j*PI/n+T*.25,r=w*(j%2?.1+.02*(i%3):.23);g.lineTo(cos(a)*r,sin(a)*r)}g.closePath();g.fillStyle=`hsla(${q.h},85%,66%,.85)`;g.fill();g.beginPath();g.arc(0,0,w*.055,0,TAU);g.fillStyle='#fff4e0';g.fill()}
 
 /* ---------- guardiãs alternativas: metade das vezes, outra ocupa a passagem ---------- */
@@ -260,5 +260,34 @@ function runNovo(dt){const r=run;if(r.b=='riva'){if(r.esp>0&&(r.esp-=dt)<=0){S.r
  const ok=r.tar=='aguenta'?r.k30<=0:r.tar=='ninho'?!npc.some(n=>n.fx=='ninho'):r.tar=='guarda'?!guard:!npc.some(n=>n.fero);if(!ok||pm>0)return;P.hp=min(P.hpM,P.hp+P.hpM*.25);conta('camara');escolha(r.on%2?'rel':'mut',()=>{go('jogo');camara()})}
 Object.assign(MODOS,{abis:{n:'Abismo',h:320,d:'Câmaras sorteadas, uma abaixo da outra, cada vez mais duras. Entre elas você escolhe relíquias e mutações.',r:v=>`câmara ${v}`},riva:{n:'Rixa',h:350,d:'Uma rival de cada vez. Cada uma que cai volta com mais peças e outro dom.',r:v=>v>1?`${v} vitórias`:'1 vitória'}});
 METAS.push(['camara',5,'Limpe 5 câmaras no Abismo'],['ouro',1,'Alcance uma Dourada']);
+
+/* ---------- evolução: níveis, raridade e fusões ---------- */
+/* fusões: duas mutações no ponto certo liberam uma forma rara, sempre oferecida no nível seguinte */
+const FUS={fornalha:{n:'Fornalha',h:18,r:{ras:1,for:2},d:'O impulso explode em calor e fere quem está perto.'},sanguessuga:{n:'Fome viva',h:335,r:{vam:2,reg:1},d:'Cada rival vencido devolve 8% da vida.'},tempestade:{n:'Tempestade',h:255,r:{rec:2,cri:1},d:'Usar um dom descarrega raios em até três rivais.'},
+ fortaleza:{n:'Fortaleza',h:32,r:{car:2,esp:1},d:'Depois de um golpe, os seguintes ferem menos da metade por um instante.'},gravidade:{n:'Gravidade',h:215,r:{ima:2,vel:2},d:'Rivais próximos ficam lentos.'},geleira:{n:'Geleira',h:200,r:{fri:1,vig:2},d:'Você fere 40% mais quem está lento.'}};
+Object.setPrototypeOf(FUS,null);
+let ultF=-9,sorteios=0;
+const Fz=k=>!net&&S&&S.fu&&S.fu[k]?1:0,prontaF=k=>!Fz(k)&&Object.entries(FUS[k].r).every(([m,n])=>M(m)>=n);
+const xpNec=()=>70+35*(S.nv||0),custoS=()=>6*(1+sorteios);
+function ganhaXp(v){if(net||run)return;S.xp=(S.xp||0)+v;while(S.xp>=xpNec()){S.xp-=xpNec();S.nv=(S.nv||0)+1;S.ev=(S.ev||0)+1;P.hp=min(P.hpM,P.hp+P.hpM*.15);ondas.push({x:P.x,y:P.y,r:P.R,m:190,l:.6,h:46});puff(P.x,P.y,26,46,170,1);FX.up();toast(`Nível ${S.nv}.`,1800)}}
+/* cartas de um nível: uma fusão pronta, se houver, e o resto entre mutações e dons */
+function cartas(){const f=Object.keys(FUS).filter(prontaF).slice(0,1).map(k=>({k,fus:1,...FUS[k]}));
+ const m=Object.keys(MUT).filter(k=>M(k)<MUT[k].m).map(k=>{const rar=MUT[k].m-M(k)>1&&random()<.16?1:0;return{k,rar,...MUT[k]}});return[...f,...sorteia([...m,...subidas()]).slice(0,3-f.length)]}
+const algarismo=n=>['','I','II','III'][n]||n;
+function rotulo(q){return q.fus?'Fusão':q.up?'Dom mais forte':q.rar?'Rara':MUT[q.k]&&!q.rel&&!q.pas?'Comum':''}
+function nomeCarta(q){return q.fus||q.up||q.rel||q.pas||DOM[q.k]?q.n:`${q.n}\u00a0${algarismo(M(q.k)+1+(q.rar?1:0))}`}
+function textoCarta(q){if(q.fus||q.up||q.rel||q.pas||DOM[q.k])return q.d;const f=Object.keys(FUS).find(k=>!Fz(k)&&FUS[k].r[q.k]>M(q.k));return(q.rar?'Vale por dois níveis. ':'')+q.d+(f?` Leva à fusão ${FUS[f].n}.`:'')}
+function pegaMut(q){const f=P?P.hp/P.hpM:1;S.mut[q.k]=min(MUT[q.k].m,M(q.k)+1+(q.rar?1:0));if(P){const cr=(P.size||1)**1.2;P.hpM=P.st.hp*cr;mutP();P.hp=P.hpM*f}}
+function botoesUp(tipo){const e=$('#eR'),sim=tipo=='mut'||tipo=='rel';e.style.display=sim?'':'none';if(!sim)return;const c=custoS(),a=btn(`Sortear de novo (${c} minerais)`,'sm',()=>{if(S.min<c||!esco)return;const q=esco;S.min-=c;sorteios++;q.de=1;escolha(q.tipo,q.cb,1)}),b=btn('Pular e ganhar 8 minerais','sm',()=>{if(!esco)return;const cb=esco.cb;esco=null;S.min+=8;S.pend=false;save();cb()});a.disabled=S.min<c;e.replaceChildren(a,b)}
+function fusUso(){if(Fz('tempestade')){const l=alvos(P).filter(o=>hypot(o.x-P.x,o.y-P.y)<330).sort((a,b)=>hypot(a.x-P.x,a.y-P.y)-hypot(b.x-P.x,b.y-P.y)).slice(0,3);for(const o of l){bolts.push({a:P,b:o,l:.22});hurt(o,12,P)}if(l.length)FX.arc()}}
+function fusImpulso(){if(!Fz('fornalha'))return;ondas.push({x:P.x,y:P.y,r:P.R,m:135,l:.4,h:18});for(const o of alvos(P))if(hypot(o.x-P.x,o.y-P.y)<135+o.R)hurt(o,15,P)}
+function fusDes(g,q,w){glow(g,0,0,w*.5,q.h,.8);for(let j=0;j<2;j++){g.beginPath();for(let i=0;i<=40;i++){const a=i*TAU/40,r=w*(.27+.035*sin(a*5+T*(j?-2:2)));g.lineTo(cos(a)*r+(j?w*.05:-w*.05),sin(a)*r)}g.closePath();g.lineWidth=2.5;g.strokeStyle=`hsla(${q.h+(j?35:0)},90%,70%,.9)`;g.stroke()}const ks=Object.keys(q.r);ks.forEach((k,i)=>{g.save();g.translate((i?1:-1)*w*.09,0);celMut(g,k,w*.1);g.restore()})}
+/* tela de Evolução, aberta na pausa */
+function evolucao(){go('evol');const it=(c,n,d,on=1)=>{const e=el('div',on?'':'off'),t=el('span','',n);t.append(el('small','',d));e.append(c,t);return e},cv2=f=>{const c=el('canvas');pinta(c,f,70,62);return c},m=Object.keys(MUT).filter(k=>M(k));
+ $('#vN').textContent=run?`${m.length} mutações nesta partida.`:`Nível ${S.nv||0}. Faltam ${Math.ceil(xpNec()-(S.xp||0))} de experiência para o próximo.`;$('#vB').style.width=run?'0':(S.xp||0)/xpNec()*100+'%';
+ $('#vL').replaceChildren(...Object.keys(FUS).filter(k=>Fz(k)).map(k=>it(cv2(g=>fusDes(g,FUS[k],58)),`Fusão ${FUS[k].n}`,FUS[k].d)),...m.map(k=>it(cv2(g=>celMut(g,k,17)),`${MUT[k].n} ${algarismo(M(k))}`,`${MUT[k].d} Máximo: ${algarismo(MUT[k].m)}.`)),...S.eq.map(k=>it(cv2(g=>drawDom(g,k,20,1)),`${DOM[k].n} ${algarismo(nivD(k)+1)}`,`${DOM[k].d} Recarga: ${recarga(k).toFixed(1).replace('.',',')} s.`)),...(S.rel||[]).map(k=>it(cv2(g=>relDes(g,{k,...REL[k]},66)),REL[k].n,REL[k].d)),
+  ...Object.keys(FUS).filter(k=>!Fz(k)).map(k=>it(cv2(g=>fusDes(g,FUS[k],58)),FUS[k].n,`${FUS[k].d} Pede ${receita(k)}.`,prontaF(k))))}
+const receita=k=>Object.entries(FUS[k].r).map(([m,n])=>`${MUT[m].n} ${algarismo(n)}${M(m)>=n?' (pronta)':''}`).join(' e ');
+$('#pEv').onclick=()=>evolucao();
 
 resize();arrumaMenu();go('menu');requestAnimationFrame(frame);
