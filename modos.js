@@ -288,10 +288,11 @@ function cenaModo(g,k,r){const cel=(i,X,Y,a,R)=>{g.save();g.translate(X*r,Y*r);g
  else if(k=='guar'){for(let j=0;j<3;j++){for(let i=0;i<6-j;i++){const a=T*(j%2?-.4:.4)+i*TAU/(6-j),w=TAU/(6-j)*.4;g.beginPath();g.arc(0,0,r*(.8-j*.25),a-w,a+w);g.lineWidth=r*.15;g.strokeStyle=['#43304a','#57384a','#6a4038'][j];g.stroke()}}glow(g,0,0,r*.6,24,1);for(let i=0;i<6;i++){const a=T*.4+i*TAU/6;glow(g,cos(a)*r*.8,sin(a)*r*.8,r*.2,28,1)}}
  else if(k=='dia'){for(let i=0;i<12;i++){const a=i*TAU/12+T*.1;g.beginPath();g.moveTo(cos(a)*r*.62,sin(a)*r*.62);g.lineTo(cos(a)*r*.84,sin(a)*r*.84);g.lineWidth=r*.07;g.lineCap='round';g.strokeStyle='#ffcf7a';g.stroke()}g.fillStyle='#ffe3b0';g.font=`${r*.62}px Filamento`;g.textAlign='center';g.fillText(new Date().getDate(),0,r*.2)}
  else{cel(0,-.45,-.35,T*.3,.2);cel(6,.45,-.25,2+T*.2,.17);cel(11,-.35,.5,-T*.4,.15);cel(9,.42,.45,T*.15,.2);}}
-/* ---------- celular: joystick que nasce sob o polegar, na metade esquerda ---------- */
-const JR=54,joyE=$('#joy'),JR2=62;let ficaEmPe=false;
-function joga(e,move){if(!move){if(inp.j||e.clientX>W*.55)return;inp.on=0;inp.j={id:e.pointerId,x:clamp(e.clientX,JR2,W),y:clamp(e.clientY,JR2,H-JR2),dx:0,dy:0};joyE.classList.add('on')}const j=inp.j;if(!j||j.id!=e.pointerId)return;
- j.dx=e.clientX-j.x;j.dy=e.clientY-j.y;const d=hypot(j.dx,j.dy);if(d>JR){/* a base segue o dedo que passa da borda */const f=1-JR/d;j.x=clamp(j.x+j.dx*f,JR2,W*.55);j.y=clamp(j.y+j.dy*f,JR2,H-JR2);j.dx*=JR/d;j.dy*=JR/d}
+/* ---------- celular: joystick quase fixo no canto esquerdo ---------- */
+const JR=46,JR2=56,joyE=$('#joy');let ficaEmPe=false;
+/* a base cede só um pouco (até 24 px) na direção do primeiro toque e depois fica parada */
+function joga(e,move){if(!move){if(inp.j||e.clientX>W*.5)return;const q=joyE.getBoundingClientRect(),X=q.left+JR2,Y=q.top+JR2,a=e.clientX-X,b=e.clientY-Y,f=min(1,24/(hypot(a,b)||1));inp.on=0;inp.j={id:e.pointerId,x:X+a*f,y:min(H-JR2,Y+b*f),dx:0,dy:0};joyE.classList.add('on')}const j=inp.j;if(!j||j.id!=e.pointerId)return;
+ j.dx=e.clientX-j.x;j.dy=e.clientY-j.y;const d=hypot(j.dx,j.dy);if(d>JR){j.dx*=JR/d;j.dy*=JR/d}
  joyE.style.cssText=`left:${j.x-JR2}px;top:${j.y-JR2}px;bottom:auto`;joyE.firstChild.style.transform=`translate(${j.dx}px,${j.dy}px)`}
 function solta1(e){if(!inp.j||e&&e.pointerId!=inp.j.id)return;inp.j=null;joyE.classList.remove('on');joyE.style.cssText=joyE.firstChild.style.transform=''}
 const emPe=()=>TOQ&&W<H&&!ficaEmPe;
